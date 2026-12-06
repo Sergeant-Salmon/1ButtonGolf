@@ -15,6 +15,8 @@ public class CourseManager : MonoBehaviour
     [Header("Course UI")]
     public TMP_Text holeNumberText;
     public TMP_Text totalScoreText;
+    public TMP_Text streakText;
+    public TMP_Text streakFeedbackText;
 
     [Header("Final Results")]
     public GameObject finalResultsPanel;
@@ -25,6 +27,9 @@ public class CourseManager : MonoBehaviour
     private int currentHoleIndex = 0;
     private int totalStrokes = 0;
     private int[] holeScores;
+
+    private int currentStreak = 0;
+    private int bestStreak = 0;
 
     void Start()
     {
@@ -72,6 +77,21 @@ public class CourseManager : MonoBehaviour
         holeScores[currentHoleIndex] = strokes;
         totalStrokes += strokes;
 
+        if (strokes <= holePars[currentHoleIndex])
+        {
+            currentStreak++;
+
+            if (currentStreak > bestStreak)
+                bestStreak = currentStreak;
+
+            ShowStreakFeedback("CLEAN RUN! x" + currentStreak);
+        }
+        else
+        {
+            currentStreak = 0;
+            ShowStreakFeedback("STREAK BROKEN!");
+        }
+
         UpdateCourseUI();
 
         Debug.Log("Hole " + (currentHoleIndex + 1) +
@@ -103,6 +123,9 @@ public class CourseManager : MonoBehaviour
                     "HOLE 1: " + holeScores[0] + " STROKES\n" +
                     "HOLE 2: " + holeScores[1] + " STROKES\n" +
                     "HOLE 3: " + holeScores[2] + " STROKES";
+
+                    finalResultsText.text +=
+                        "\n\nBEST CLEAN RUN: " + bestStreak;
             }
 
             Debug.Log("COURSE COMPLETED! Total strokes: " + totalStrokes);
@@ -121,11 +144,18 @@ public class CourseManager : MonoBehaviour
         {
             totalScoreText.text = "TOTAL STROKES: " + totalStrokes;
         }
+
+        if (streakText != null)
+        {       
+            streakText.text = "CLEAN RUN: " + currentStreak;
+        }
     }
 
     public void RestartCourse()
     {
         totalStrokes = 0;
+        currentStreak = 0;
+        bestStreak = 0;
 
         for (int i = 0; i < holeScores.Length; i++)
         {
@@ -137,5 +167,75 @@ public class CourseManager : MonoBehaviour
 
         LoadHole(0);
         UpdateCourseUI();
+    }
+
+    public void ResetStreak()
+    {
+        currentStreak = 0;
+        UpdateCourseUI();
+
+        Debug.Log("Clean run streak broken!");
+    }
+
+    public void ShowStreakFeedback(string message)
+    {
+        if (streakFeedbackText == null)
+            return;
+
+        StopAllCoroutines();
+        StartCoroutine(DisplayStreakFeedback(message));
+    }
+
+    System.Collections.IEnumerator DisplayStreakFeedback(string message)
+    {
+        Transform feedbackTransform = streakFeedbackText.transform;
+
+        streakFeedbackText.gameObject.SetActive(true);
+        streakFeedbackText.text = message;
+
+        feedbackTransform.localScale = Vector3.one * 0.5f;
+
+        float duration = 0.2f;
+        float elapsed = 0f;
+
+        // Pop into view.
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+
+            float progress = elapsed / duration;
+
+            feedbackTransform.localScale = Vector3.Lerp(
+                Vector3.one * 0.5f,
+                Vector3.one * 1.2f,
+                progress
+            );
+
+            yield return null;
+        }
+
+        // Settle back to normal size.
+        elapsed = 0f;
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+
+            float progress = elapsed / duration;
+
+            feedbackTransform.localScale = Vector3.Lerp(
+                Vector3.one * 1.2f,
+                Vector3.one,
+                progress
+            );
+
+            yield return null;
+        }
+
+        feedbackTransform.localScale = Vector3.one;
+
+        yield return new WaitForSeconds(1.2f);
+
+        streakFeedbackText.gameObject.SetActive(false);
     }
 }

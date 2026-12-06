@@ -204,6 +204,11 @@ public class PowerController : MonoBehaviour
         shots++;
         UpdateShotCounter();
 
+        if (courseManager != null)
+        {
+            courseManager.ResetStreak();
+        }
+
         Debug.Log("Water hazard! Penalty stroke added.");
     }
 
