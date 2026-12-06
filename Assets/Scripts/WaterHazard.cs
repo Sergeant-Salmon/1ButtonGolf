@@ -33,8 +33,17 @@ public class WaterHazard : MonoBehaviour
     {
         BallEffects effects = ball.GetComponent<BallEffects>();
 
+        TrailRenderer trail =
+            ball.GetComponentInChildren<TrailRenderer>();
+
         if (effects != null)
             effects.enabled = false;
+
+        if (trail != null)
+        {
+            trail.emitting = false;
+            trail.Clear();
+        }
 
         body.linearVelocity = Vector2.zero;
         body.angularVelocity = 0f;
@@ -56,6 +65,7 @@ public class WaterHazard : MonoBehaviour
             elapsed += Time.deltaTime;
 
             float progress = Mathf.Clamp01(elapsed / sinkDuration);
+
             ball.localScale = Vector3.Lerp(
                 originalScale,
                 Vector3.zero,
@@ -72,12 +82,27 @@ public class WaterHazard : MonoBehaviour
 
         ball.position = ballStartPosition.position;
         ball.localScale = originalScale;
+
         body.linearVelocity = Vector2.zero;
         body.angularVelocity = 0f;
+
+        if (trail != null)
+        {
+            trail.Clear();
+        }
+
         body.simulated = true;
 
         if (effects != null)
             effects.enabled = true;
+
+        if (trail != null)
+        {
+            yield return new WaitForEndOfFrame();
+
+            trail.Clear();
+            trail.emitting = true;
+        }
 
         triggered = false;
     }

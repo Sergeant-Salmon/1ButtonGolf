@@ -9,15 +9,19 @@ public class BallEffects : MonoBehaviour
     [Header("Launch Effect")]
     public float punchScale = 1.25f;
     public float punchDuration = 0.12f;
+    public ParticleSystem shotBurst;
 
     [Header("Movement Effect")]
     public float stretchAmount = 0.08f;
     public float stretchSpeed = 8f;
     public float maxStretchSpeed = 8f;
 
+    [Header("Grass Particles")]
+    public ParticleSystem grassParticle;
+    public float grassParticleMinSpeed = 2.5f;
+
     private Vector3 originalScale;
     private Coroutine currentPunch;
-    public ParticleSystem grassParticle;
 
     void Awake()
     {
@@ -50,17 +54,23 @@ public class BallEffects : MonoBehaviour
             ) * Mathf.Rad2Deg;
 
             transform.rotation = Quaternion.Euler(0f, 0f, angle);
-            if (grassParticle != null)
-            {
-            grassParticle.gameObject.SetActive(true);
-            }
         }
         else
         {
             transform.rotation = Quaternion.identity;
-            if (grassParticle != null)
+        }
+
+        if (grassParticle != null)
+        {
+            if (speed > grassParticleMinSpeed)
             {
-            grassParticle.gameObject.SetActive(false);
+                if (!grassParticle.isPlaying)
+                    grassParticle.Play();
+            }
+            else
+            {
+                if (grassParticle.isPlaying)
+                    grassParticle.Stop();
             }
         }
 
@@ -76,6 +86,11 @@ public class BallEffects : MonoBehaviour
 
     public void PlayShotEffect()
     {
+        if (shotBurst != null)
+        {
+            shotBurst.Play();
+        }
+
         if (currentPunch != null)
         {
             StopCoroutine(currentPunch);

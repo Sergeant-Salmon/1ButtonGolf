@@ -2,6 +2,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using System.Collections;
 
 public class PowerController : MonoBehaviour
 {
@@ -17,6 +18,17 @@ public class PowerController : MonoBehaviour
     public TMP_Text resultText;
     public TMP_Text completionMessage;
     public GameObject restartButton;
+
+    [Header("Result Colours")]
+    public Color holeInOneColour = new Color(1f, 0.75f, 0.1f);
+    public Color birdieColour = new Color(0.3f, 1f, 0.4f);
+    public Color parColour = Color.white;
+    public Color bogeyColour = new Color(1f, 0.35f, 0.25f);
+
+    [Header("Result Animation")]
+    public float resultAnimationDuration = 0.3f;
+    public float resultStartScale = 0.6f;
+    public float resultBounceScale = 1.2f;
 
     [Header("Effects")]
     public BallEffects ballEffects;
@@ -41,8 +53,29 @@ public class PowerController : MonoBehaviour
     private bool locked = false;
     private bool waitingForBall = false;
     private float stoppedTimer = 0f;
+    private TrailRenderer ballTrail;
+
+    private Vector3 resultOriginalScale;
+    private Coroutine resultAnimation;
 
     public float CurrentPower { get; private set; }
+
+    void Awake()
+    {
+        if (ball != null)
+        {
+            ballTrail = ball.GetComponentInChildren<TrailRenderer>();
+
+            if (ballTrail != null)
+            {
+                ballTrail.emitting = false;
+                ballTrail.Clear();
+            }
+        }
+
+        if (resultText != null)
+            resultOriginalScale = resultText.transform.localScale;
+    }
 
     void Update()
     {
@@ -99,6 +132,12 @@ public class PowerController : MonoBehaviour
 
     void Shoot(float power)
     {
+        if (ballTrail != null)
+        {
+            ballTrail.Clear();
+            ballTrail.emitting = true;
+        }
+
         Vector2 direction = aimPivot.right;
 
         AimController aim = aimPivot.GetComponent<AimController>();
@@ -130,6 +169,12 @@ public class PowerController : MonoBehaviour
 
     void StartNextShot()
     {
+        if (ballTrail != null)
+        {
+            ballTrail.emitting = false;
+            ballTrail.Clear();
+        }
+
         charging = false;
         locked = false;
 
@@ -154,7 +199,6 @@ public class PowerController : MonoBehaviour
     {
         if (locked && !waitingForBall && !charging)
         {
-            // Prevent duplicate completion.
             if (restartButton != null && restartButton.activeSelf)
                 return;
         }
@@ -167,15 +211,28 @@ public class PowerController : MonoBehaviour
         ball.angularVelocity = 0f;
 
         string result;
+        Color resultColour;
 
         if (shots == 1)
+        {
             result = "HOLE IN ONE!";
+            resultColour = holeInOneColour;
+        }
         else if (shots < par)
+        {
             result = "BIRDIE!";
+            resultColour = birdieColour;
+        }
         else if (shots == par)
+        {
             result = "PAR!";
+            resultColour = parColour;
+        }
         else
+        {
             result = "BOGEY!";
+            resultColour = bogeyColour;
+        }
 
         if (completionMessage != null)
         {
@@ -188,6 +245,12 @@ public class PowerController : MonoBehaviour
         {
             resultText.gameObject.SetActive(true);
             resultText.text = result;
+            resultText.color = resultColour;
+
+            if (resultAnimation != null)
+                StopCoroutine(resultAnimation);
+
+            resultAnimation = StartCoroutine(AnimateResultText());
         }
 
         if (restartButton != null)
@@ -197,6 +260,62 @@ public class PowerController : MonoBehaviour
             courseManager.CompleteCurrentHole(shots);
 
         Debug.Log(result + " Completed in " + shots + " shots.");
+    }
+
+    IEnumerator AnimateResultText()
+    {
+        Transform textTransform = resultText.transform;
+
+        textTransform.localScale =
+            resultOriginalScale * resultStartScale;
+
+        float elapsed = 0f;
+        float halfDuration = resultAnimationDuration * 0.65f;
+
+        // Pop up.
+        while (elapsed < halfDuration)
+        {
+            elapsed += Time.deltaTime;
+
+            float progress = Mathf.Clamp01(elapsed / halfDuration);
+            float easedProgress = 1f - Mathf.Pow(1f - progress, 3f);
+
+            float scale = Mathf.Lerp(
+                resultStartScale,
+                resultBounceScale,
+                easedProgress
+            );
+
+            textTransform.localScale = resultOriginalScale * scale;
+
+            yield return null;
+        }
+
+        // Settle back to normal size.
+        elapsed = 0f;
+
+        float settleDuration = resultAnimationDuration * 0.35f;
+
+        while (elapsed < settleDuration)
+        {
+            elapsed += Time.deltaTime;
+
+            float progress = Mathf.Clamp01(elapsed / settleDuration);
+            float easedProgress = Mathf.SmoothStep(0f, 1f, progress);
+
+            float scale = Mathf.Lerp(
+                resultBounceScale,
+                1f,
+                easedProgress
+            );
+
+            textTransform.localScale = resultOriginalScale * scale;
+
+            yield return null;
+        }
+
+        textTransform.localScale = resultOriginalScale;
+        resultAnimation = null;
     }
 
     public void AddPenaltyStroke()
@@ -214,6 +333,23 @@ public class PowerController : MonoBehaviour
 
     public void PrepareForHole(int newPar, Vector3 startPosition)
     {
+        if (ballTrail != null)
+        {
+            ballTrail.emitting = false;
+            ballTrail.Clear();
+        }
+
+        if (resultAnimation != null)
+        {
+            StopCoroutine(resultAnimation);
+            resultAnimation = null;
+        }
+
+        if (resultText != null)
+        {
+            resultText.transform.localScale = resultOriginalScale;
+        }
+
         par = newPar;
         shots = 0;
 
@@ -227,6 +363,20 @@ public class PowerController : MonoBehaviour
         ball.angularVelocity = 0f;
         ball.simulated = true;
         ball.position = startPosition;
+
+        TrailRenderer trail = ball.GetComponent<TrailRenderer>();
+
+        if (trail != null)
+        {
+            trail.Clear();
+        }
+
+        ball.position = startPosition;
+
+        if (trail != null)
+        {
+            StartCoroutine(ResetBallTrail(trail));
+        }
 
         if (ballEffects != null)
             ballEffects.enabled = true;
@@ -254,5 +404,16 @@ public class PowerController : MonoBehaviour
             aim.ResetAim();
 
         Debug.Log("Prepared next hole. Par: " + par);
+    }
+
+    private IEnumerator ResetBallTrail(TrailRenderer trail)
+    {
+        trail.emitting = false;
+        trail.Clear();
+
+        yield return new WaitForEndOfFrame();
+
+        trail.Clear();
+        trail.emitting = true;
     }
 }

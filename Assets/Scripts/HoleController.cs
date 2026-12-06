@@ -11,6 +11,9 @@ public class HoleController : MonoBehaviour
     public float maxEntrySpeed = 2f;
     public float sinkDuration = 0.3f;
 
+    [Header("Sink Effect")]
+    public float sinkSquash = 0.8f;
+
     private bool completed = false;
 
     void OnTriggerEnter2D(Collider2D other)
@@ -43,6 +46,7 @@ public class HoleController : MonoBehaviour
         ballBody.simulated = false;
 
         Vector3 originalScale = ballTransform.localScale;
+
         float elapsed = 0f;
 
         while (elapsed < sinkDuration)
@@ -51,10 +55,25 @@ public class HoleController : MonoBehaviour
 
             float progress = Mathf.Clamp01(elapsed / sinkDuration);
 
+            // Accelerates the sinking animation.
+            float easedProgress = progress * progress;
+
+            Vector3 targetScale = new Vector3(
+                originalScale.x * sinkSquash,
+                originalScale.y * sinkSquash,
+                originalScale.z
+            );
+
             ballTransform.localScale = Vector3.Lerp(
                 originalScale,
+                targetScale,
+                easedProgress
+            );
+
+            ballTransform.localScale = Vector3.Lerp(
+                ballTransform.localScale,
                 Vector3.zero,
-                progress
+                easedProgress
             );
 
             yield return null;
@@ -62,12 +81,15 @@ public class HoleController : MonoBehaviour
 
         ballTransform.localScale = Vector3.zero;
 
+        // Play the hole completion particles.
         if (holeParticles != null)
         {
             holeParticles.transform.position = transform.position;
             holeParticles.gameObject.SetActive(true);
             holeParticles.Play();
         }
+
+        yield return new WaitForSeconds(0.15f);
 
         if (powerController != null)
             powerController.CompleteHole();
