@@ -72,4 +72,9 @@ public class HoleController : MonoBehaviour
         if (powerController != null)
             powerController.CompleteHole();
     }
+
+    public void ResetHole()
+    {
+        completed = false;
+    }
 }
