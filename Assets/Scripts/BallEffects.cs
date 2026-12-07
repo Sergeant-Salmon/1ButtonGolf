@@ -205,6 +205,7 @@ public class BallEffects : MonoBehaviour
 
     void PlayDynamicSound(float power)
     {
+        if (SpiniAudio.Instance && SpiniAudio.Play(SpiniAudio.Instance.shot, Mathf.Lerp(minVolume,maxVolume,power),Mathf.Lerp(maxPitch,minPitch,power))) return;
         if (shotAudio == null || shotAudio.clip == null)
             return;
 

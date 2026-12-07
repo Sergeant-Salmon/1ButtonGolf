@@ -40,7 +40,7 @@ public class CourseManager : MonoBehaviour
     }
     int activeIndex;
     int lastHoleShots;
-    private TMP_Text reserveText;
+    [SerializeField] private TMP_Text reserveText;
     private Coroutine rewardRoutine;
     void LateUpdate()
     {
@@ -69,29 +69,6 @@ public class CourseManager : MonoBehaviour
         if(powerController.completionMessage!=null)
             powerController.completionMessage.text="SHOTS "+strokes+" | PAR "+par+"\n<color=#F5D77B><b>+"+gain+" POINTS  x"+multiplier+"</b></color>\n<color=#A6D977>+"+restored+" STROKES RESTORED</color>";
     }
-    public void SetupHUD()
-    {
-        if (reserveText != null || powerController == null || powerController.shotCounterText == null) return;
-        TMP_Text shotsText = powerController.shotCounterText;
-        var existing = shotsText.transform.parent.Find("StrokeReserveText");
-        reserveText = existing != null ? existing.GetComponent<TMP_Text>() : null;
-        if (reserveText == null) { reserveText = Instantiate(shotsText, shotsText.transform.parent); reserveText.name = "StrokeReserveText"; }
-        TMP_Text[] fields = { holeNumberText, parText, shotsText, reserveText, totalScoreText, streakText };
-        for (int i = 0; i < fields.Length; i++)
-        {
-            if (fields[i] == null) continue;
-            RectTransform rt = fields[i].rectTransform;
-            rt.anchorMin = new Vector2(i / 6f, 0f);
-            rt.anchorMax = new Vector2((i + 1) / 6f, 1f);
-            rt.offsetMin = new Vector2(4f, 0f);
-            rt.offsetMax = new Vector2(-4f, 0f);
-            rt.localScale = Vector3.one;
-            fields[i].alignment = TextAlignmentOptions.Center;
-            fields[i].enableAutoSizing = true;
-            fields[i].fontSizeMin = 12;
-            fields[i].fontSizeMax = 28;
-        }
-    }
     public void LoadHole(int index)
     {
         activeIndex=index; spent=0; holeDone=false; waterHit=false;
@@ -108,7 +85,6 @@ public class CourseManager : MonoBehaviour
     public void UpdateStrokeHUD(int shots) { spent=shots; UpdateUI(); }
     void UpdateUI()
     {
-        SetupHUD();
         if(holeNumberText!=null) holeNumberText.text="HOLE "+holeNumber;
         if(parText!=null) parText.text="PAR "+holePars[activeIndex];
         if(totalScoreText!=null) totalScoreText.text="SCORE "+score;
@@ -144,7 +120,7 @@ public class CourseManager : MonoBehaviour
         streak=clean?streak+1:0; bestStreak=Mathf.Max(bestStreak,streak);
         int points=strokes==1?500:delta>=2?350:delta==1?250:delta==0?150:delta==-1?75:25;
         int multiplier=Mathf.Clamp(streak,1,5), gain=points*multiplier;
-        SpiniPresentation.Reward(this,clean,multiplier);
+        SpiniPresentation.Reward(this,clean,multiplier,strokes,delta);
         int remaining=Mathf.Max(0,reserve-strokes);
         score+=gain; reserve=Mathf.Clamp(reserve-strokes+par,0,maximumReserve); spent=0;
         int restored=Mathf.Max(0,reserve-remaining);
