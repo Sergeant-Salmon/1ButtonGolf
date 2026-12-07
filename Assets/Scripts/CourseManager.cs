@@ -23,6 +23,9 @@ public class CourseManager : MonoBehaviour
 
     public PowerController powerController;
 
+    public bool proceduralCourses = true;
+    private ProceduralCourse generator;
+
     private int currentHoleIndex = 0;
     private int totalStrokes = 0;
     private int[] holeScores;
@@ -32,6 +35,7 @@ public class CourseManager : MonoBehaviour
 
     void Start()
     {
+        generator = new ProceduralCourse(this);
         holeScores = new int[holeObjects.Length];
 
         if (finalResultsPanel != null)
@@ -205,6 +209,11 @@ public class CourseManager : MonoBehaviour
 
     public void RestartCourse()
     {
+        if (proceduralCourses && generator != null && generator.Ready)
+        {
+            generator.Generate();
+            holeScores = new int[holeObjects.Length];
+        }
         totalStrokes = 0;
         currentStreak = 0;
         bestStreak = 0;
