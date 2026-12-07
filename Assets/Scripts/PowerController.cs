@@ -109,6 +109,7 @@ public class PowerController : MonoBehaviour
     {
         if (waitingForBall)
         {
+            if (!ball.simulated) { stoppedTimer = 0f; return; }
             if (ball.linearVelocity.magnitude < stopSpeed)
             {
                 stoppedTimer += Time.deltaTime;
@@ -203,6 +204,7 @@ public class PowerController : MonoBehaviour
 
     void StartNextShot()
     {
+        if (courseManager != null && courseManager.CheckExhausted()) return;
         if (ballTrail != null)
         {
             ballTrail.emitting = false;
@@ -227,6 +229,7 @@ public class PowerController : MonoBehaviour
     {
         if (shotCounterText != null)
             shotCounterText.text = "SHOTS " + shots;
+        if (courseManager != null) courseManager.UpdateStrokeHUD(shots);
     }
 
     public void CompleteHole()
@@ -446,6 +449,6 @@ public class PowerController : MonoBehaviour
         yield return new WaitForEndOfFrame();
 
         trail.Clear();
-        trail.emitting = true;
+        trail.emitting = false;
     }
 }

@@ -34,29 +34,6 @@ public class HoleCompletionUI : MonoBehaviour
             );
         }
 
-        if (holeCompleted && !wasCompleted)
-        {
-            if (powerController.completionMessage != null)
-            {
-                string message =
-                    powerController.completionMessage.text;
-
-                message = message.Replace(
-                    "HOLE COMPLETED!", ""
-                ).Trim();
-
-                message = message.Replace(
-                    "Shots:", "SHOTS"
-                );
-
-                powerController.completionMessage.text =
-                    "HOLE COMPLETED!\n\n" +
-                    message +
-                    "     |     PAR " +
-                    powerController.par;
-            }
-        }
-
         wasCompleted = holeCompleted;
     }
 }

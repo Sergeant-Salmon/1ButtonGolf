@@ -16,7 +16,10 @@ public class MainMenuController : MonoBehaviour
     void Start()
     {
         mainMenuPanel.SetActive(true);
+        if (mainMenuPanel.transform.Find("SpiniMenuIcon") == null)
+            SpiniMenuGraphic.Setup(mainMenuPanel);
 
+        SpiniMenuGraphic.PersonalBest(mainMenuPanel);
         powerController.enabled = false;
         aimController.enabled = false;
     }

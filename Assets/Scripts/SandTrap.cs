@@ -26,6 +26,7 @@ public class SandTrap : MonoBehaviour
             return;
 
         ballBody = other.GetComponent<Rigidbody2D>();
+        if (ballBody != null) ballBody.linearVelocity *= 0.65f;
         if (ballBody == null || sandParticles == null)
             return;
 
