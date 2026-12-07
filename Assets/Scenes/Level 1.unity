@@ -10982,7 +10982,7 @@ GameObject:
   - component: {fileID: 94620576}
   - component: {fileID: 94620575}
   m_Layer: 0
-  m_Name: Editable Menu Background
+  m_Name: Menu Background
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -29957,7 +29957,6 @@ MonoBehaviour:
   - {fileID: 1684889434}
   - {fileID: 85337837}
   holePars: 030000000400000005000000
-  reserveText: {fileID: 145405943}
   holeNumberText: {fileID: 1800845027}
   parText: {fileID: 176917682}
   totalScoreText: {fileID: 1350145053}
@@ -29970,6 +29969,7 @@ MonoBehaviour:
   proceduralCourses: 1
   startingStrokes: 10
   maximumReserve: 12
+  reserveText: {fileID: 145405943}
 --- !u!1 &637864525
 GameObject:
   m_ObjectHideFlags: 0
@@ -53934,22 +53934,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 533affc589c80d545b21ab5a9ad35517, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  aimLock: {fileID: 0}
-  shot: {fileID: 0}
-  wallBounce: {fileID: 0}
-  sandEntry: {fileID: 0}
-  waterSplash: {fileID: 0}
-  holeSink: {fileID: 0}
-  par: {fileID: 0}
-  birdie: {fileID: 0}
-  holeInOne: {fileID: 0}
-  overPar: {fileID: 0}
-  multiplierIncrease: {fileID: 0}
-  streakBroken: {fileID: 0}
-  gameOver: {fileID: 0}
-  menuSelection: {fileID: 0}
-  menuMusic: {fileID: 0}
-  gameplayMusic: {fileID: 0}
+  aimLock: {fileID: 8300000, guid: 28a151a4512fa1f48ac20176d679d5e3, type: 3}
+  shot: {fileID: 8300000, guid: 572a1f79e3123a74baa5805ef4784b0d, type: 3}
+  wallBounce: {fileID: 8300000, guid: 0e3f1dda2672c8747ade44ca59ea6231, type: 3}
+  sandEntry: {fileID: 8300000, guid: 7fc70a3b060d1bb40964e7d17517b4d6, type: 3}
+  waterSplash: {fileID: 8300000, guid: 03d98d47fdbf84a4b8303298acf7c7db, type: 3}
+  holeSink: {fileID: 8300000, guid: d730f4137107bd7409dbacc5eaf81d1a, type: 3}
+  par: {fileID: 8300000, guid: 05632a6e49c65b6418d609b7d23ec29e, type: 3}
+  birdie: {fileID: 8300000, guid: 369cd26ca9c1423469f9b744b08210c3, type: 3}
+  holeInOne: {fileID: 8300000, guid: b99cce486e6325947a51f0a453478010, type: 3}
+  overPar: {fileID: 8300000, guid: 5fa6167c2f88d644e80e34b26f0c42cf, type: 3}
+  multiplierIncrease: {fileID: 8300000, guid: 6d748995d23679142b1098791e10d650, type: 3}
+  streakBroken: {fileID: 8300000, guid: 72294a90eeb2c604d8e443769dfc5975, type: 3}
+  gameOver: {fileID: 8300000, guid: a1aba600b5e2b034080240187d9197b3, type: 3}
+  menuSelection: {fileID: 8300000, guid: d91d2726b4ec0334798f3e5f75351b34, type: 3}
+  menuMusic: {fileID: 8300000, guid: 6790ef9b5d7c8804cb40d7aa225ecf60, type: 3}
+  gameplayMusic: {fileID: 8300000, guid: 29f19fc96d63bf94cb920bb0ecf512e6, type: 3}
   musicVolume: 0.2
   effectsVolume: 0.7
 --- !u!1 &1120021424
@@ -56907,7 +56907,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: ONE BUTTON. ENDLESS HOLES.
+  m_text: ONE BUTTON MINI GOLF
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -77781,18 +77781,6 @@ Transform:
   - {fileID: 868682872}
   m_Father: {fileID: 385591655}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1660057539 &9223372036854775807
-SceneRoots:
-  m_ObjectHideFlags: 0
-  m_Roots:
-  - {fileID: 519420032}
-  - {fileID: 619394802}
-  - {fileID: 1591051825}
-  - {fileID: 990729408}
-  - {fileID: 862711442}
-  - {fileID: 1225263157}
-  - {fileID: 667371143}
-  - {fileID: 1158157777}
 --- !u!1 &900000000000000001
 GameObject:
   m_ObjectHideFlags: 0
@@ -77850,7 +77838,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: PERSONAL BEST: 0
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -77929,3 +77917,15 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 900000000000000001}
   m_CullTransparentMesh: 1
+--- !u!1660057539 &9223372036854775807
+SceneRoots:
+  m_ObjectHideFlags: 0
+  m_Roots:
+  - {fileID: 519420032}
+  - {fileID: 619394802}
+  - {fileID: 1591051825}
+  - {fileID: 990729408}
+  - {fileID: 862711442}
+  - {fileID: 1225263157}
+  - {fileID: 667371143}
+  - {fileID: 1158157777}
