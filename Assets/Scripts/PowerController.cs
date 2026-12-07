@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -37,9 +36,12 @@ public class PowerController : MonoBehaviour
     public Color mediumPowerColour = Color.yellow;
     public Color highPowerColour = Color.red;
     public ParticleSystem grassParticle;
+    public CameraShake cameraShake;
+    public ShotImpactRing shotImpactRing;
 
     [Header("UI")]
     public TMP_Text shotCounterText;
+    public TMP_Text actionPromptText;
 
     [Header("Course")]
     public CourseManager courseManager;
@@ -75,6 +77,32 @@ public class PowerController : MonoBehaviour
 
         if (resultText != null)
             resultOriginalScale = resultText.transform.localScale;
+    }
+
+    void LateUpdate()
+    {
+        if (actionPromptText == null)
+            return;
+
+        bool completed = locked && !waitingForBall && !charging;
+
+        actionPromptText.gameObject.SetActive(!completed);
+
+        if (completed)
+            return;
+
+        if (waitingForBall || (ball != null && !ball.simulated))
+        {
+            actionPromptText.text = "BALL IN MOTION";
+        }
+        else if (charging)
+        {
+            actionPromptText.text = "PRESS SPACE TO SHOOT";
+        }
+        else
+        {
+            actionPromptText.text = "PRESS SPACE TO LOCK AIM";
+        }
     }
 
     void Update()
@@ -157,7 +185,13 @@ public class PowerController : MonoBehaviour
             grassParticle.gameObject.SetActive(true);
 
         if (ballEffects != null)
-            ballEffects.PlayShotEffect();
+            ballEffects.PlayShotEffect(power);
+
+        if (cameraShake != null)
+            cameraShake.ShotShake(power);
+        
+        if (shotImpactRing != null)
+            shotImpactRing.PlayRing(ball.position, power);
 
         shots++;
         UpdateShotCounter();
@@ -192,7 +226,7 @@ public class PowerController : MonoBehaviour
     void UpdateShotCounter()
     {
         if (shotCounterText != null)
-            shotCounterText.text = "Shots: " + shots;
+            shotCounterText.text = "SHOTS " + shots;
     }
 
     public void CompleteHole()
@@ -272,7 +306,6 @@ public class PowerController : MonoBehaviour
         float elapsed = 0f;
         float halfDuration = resultAnimationDuration * 0.65f;
 
-        // Pop up.
         while (elapsed < halfDuration)
         {
             elapsed += Time.deltaTime;
@@ -291,7 +324,6 @@ public class PowerController : MonoBehaviour
             yield return null;
         }
 
-        // Settle back to normal size.
         elapsed = 0f;
 
         float settleDuration = resultAnimationDuration * 0.35f;

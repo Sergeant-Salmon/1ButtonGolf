@@ -1,6 +1,6 @@
-
 using UnityEngine;
 using TMPro;
+using System.Collections;
 
 public class CourseManager : MonoBehaviour
 {
@@ -9,14 +9,13 @@ public class CourseManager : MonoBehaviour
     public Transform[] holeStartPositions;
     public int[] holePars;
 
-    [Header("Ball")]
-    //public Transform ball;
-
     [Header("Course UI")]
     public TMP_Text holeNumberText;
+    public TMP_Text parText;
     public TMP_Text totalScoreText;
     public TMP_Text streakText;
     public TMP_Text streakFeedbackText;
+    public GameObject hudPanel;
 
     [Header("Final Results")]
     public GameObject finalResultsPanel;
@@ -35,6 +34,9 @@ public class CourseManager : MonoBehaviour
     {
         holeScores = new int[holeObjects.Length];
 
+        if (finalResultsPanel != null)
+            finalResultsPanel.SetActive(false);
+
         LoadHole(0);
         UpdateCourseUI();
     }
@@ -45,6 +47,11 @@ public class CourseManager : MonoBehaviour
             return;
 
         currentHoleIndex = index;
+
+        StopAllCoroutines();
+
+        if (streakFeedbackText != null)
+            streakFeedbackText.gameObject.SetActive(false);
 
         for (int i = 0; i < holeObjects.Length; i++)
         {
@@ -58,6 +65,12 @@ public class CourseManager : MonoBehaviour
         {
             holeController.ResetHole();
         }
+
+        if (hudPanel != null)
+            hudPanel.SetActive(true);
+
+        if (powerController.powerBar != null)
+            powerController.powerBar.gameObject.SetActive(true);
 
         powerController.PrepareForHole(
             holePars[index],
@@ -110,26 +123,60 @@ public class CourseManager : MonoBehaviour
     }
 
     void ShowFinalResults()
+    {
+        StopAllCoroutines();
+
+        if (streakFeedbackText != null)
+            streakFeedbackText.gameObject.SetActive(false);
+
+        if (powerController.resultText != null)
+            powerController.resultText.gameObject.SetActive(false);
+
+        if (powerController.completionMessage != null)
+            powerController.completionMessage.gameObject.SetActive(false);
+
+        if (powerController.restartButton != null)
+            powerController.restartButton.SetActive(false);
+
+        if (powerController.powerBar != null)
+            powerController.powerBar.gameObject.SetActive(false);
+
+        if (powerController.actionPromptText != null)
+            powerController.actionPromptText.gameObject.SetActive(false);
+
+        if (hudPanel != null)
+            hudPanel.SetActive(false);
+
+        if (finalResultsPanel != null)
+            finalResultsPanel.SetActive(true);
+
+        if (finalResultsText != null)
         {
-            if (finalResultsPanel != null)
-                finalResultsPanel.SetActive(true);
+            string results =
+                "<size=52><b>COURSE COMPLETE!</b></size>\n\n" +
+                "<size=28>TOTAL STROKES</size>\n" +
+                "<size=72><color=#A6D977><b>" +
+                totalStrokes +
+                "</b></color></size>\n\n";
 
-            if (finalResultsText != null)
+            for (int i = 0; i < holeScores.Length; i++)
             {
-                finalResultsText.text =
-                    "COURSE COMPLETED!\n\n" +
-                    "TOTAL STROKES: " + totalStrokes +
-                    "\n\n" +
-                    "HOLE 1: " + holeScores[0] + " STROKES\n" +
-                    "HOLE 2: " + holeScores[1] + " STROKES\n" +
-                    "HOLE 3: " + holeScores[2] + " STROKES";
-
-                    finalResultsText.text +=
-                        "\n\nBEST CLEAN RUN: " + bestStreak;
+                results +=
+                    "HOLE " + (i + 1) +
+                    "     |     " +
+                    holeScores[i] + " STROKES\n";
             }
 
-            Debug.Log("COURSE COMPLETED! Total strokes: " + totalStrokes);
+            results +=
+                "\n<color=#F5D77B>BEST CLEAN RUN: " +
+                bestStreak +
+                "</color>";
+
+            finalResultsText.text = results;
         }
+
+        Debug.Log("COURSE COMPLETED! Total strokes: " + totalStrokes);
+    }
 
     void UpdateCourseUI()
     {
@@ -137,17 +184,22 @@ public class CourseManager : MonoBehaviour
         {
             holeNumberText.text =
                 "HOLE " + (currentHoleIndex + 1) +
-                " / " + holeObjects.Length;
+                "/" + holeObjects.Length;
+        }
+
+        if (parText != null)
+        {
+            parText.text = "PAR " + holePars[currentHoleIndex];
         }
 
         if (totalScoreText != null)
         {
-            totalScoreText.text = "TOTAL STROKES: " + totalStrokes;
+            totalScoreText.text = "TOTAL " + totalStrokes;
         }
 
         if (streakText != null)
-        {       
-            streakText.text = "CLEAN RUN: " + currentStreak;
+        {
+            streakText.text = "CLEAN RUN " + currentStreak;
         }
     }
 
@@ -186,7 +238,7 @@ public class CourseManager : MonoBehaviour
         StartCoroutine(DisplayStreakFeedback(message));
     }
 
-    System.Collections.IEnumerator DisplayStreakFeedback(string message)
+    IEnumerator DisplayStreakFeedback(string message)
     {
         Transform feedbackTransform = streakFeedbackText.transform;
 
@@ -198,7 +250,6 @@ public class CourseManager : MonoBehaviour
         float duration = 0.2f;
         float elapsed = 0f;
 
-        // Pop into view.
         while (elapsed < duration)
         {
             elapsed += Time.deltaTime;
@@ -214,7 +265,6 @@ public class CourseManager : MonoBehaviour
             yield return null;
         }
 
-        // Settle back to normal size.
         elapsed = 0f;
 
         while (elapsed < duration)
