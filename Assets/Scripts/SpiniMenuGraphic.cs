@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
 
 public class SpiniMenuGraphic : MaskableGraphic
 {
@@ -9,56 +8,12 @@ public class SpiniMenuGraphic : MaskableGraphic
     static readonly Color Green = new Color32(70,107,84,255);
     static readonly Color Dark = new Color32(23,37,31,255);
 
-    public static void Setup(GameObject panel)
-    {
-        if (panel == null || panel.transform.Find("SpiniMenuIcon") != null) return;
-        var icon = new GameObject("SpiniMenuIcon", typeof(RectTransform), typeof(CanvasRenderer), typeof(SpiniMenuGraphic));
-        icon.transform.SetParent(panel.transform, false);
-        var rect = (RectTransform)icon.transform;
-        rect.anchorMin = rect.anchorMax = new Vector2(.5f,.5f);
-        rect.sizeDelta = new Vector2(700,160);
-        rect.anchoredPosition = new Vector2(0,410);
-        icon.GetComponent<SpiniMenuGraphic>().raycastTarget = false;
-        SetText(panel, "TitleText", "SPINI GOLF", 84, 265, 110);
-        SetText(panel, "SubtitleText", "ONE BUTTON. ENDLESS HOLES.", 36, 165, 65);
-        SetText(panel, "InstructionsText", "<b>HOW TO PLAY</b>\nPress SPACE to lock aim. Press again to shoot.\nComplete holes to regain strokes.\nStay at or under par to build your multiplier.\nRun out of strokes and the run ends.", 32, -235, 270);
-        var play = panel.transform.Find("PlayButton");
-        if (play != null)
-        {
-            var label = play.GetComponentInChildren<TMP_Text>(true);
-            if (label != null) label.text = "PRESS SPACE TO PLAY";
-        }
-    }
-    static void SetText(GameObject panel, string name, string value, float size, float y, float height)
-    {
-        var child = panel.transform.Find(name);
-        if (child == null) return;
-        var text = child.GetComponent<TMP_Text>();
-        if (text == null) return;
-        text.text = value; text.fontSize = size; text.enableAutoSizing = false;
-        var r = text.rectTransform;
-        r.anchoredPosition = new Vector2(0,y);
-        r.sizeDelta = new Vector2(r.sizeDelta.x,height);
-    }
     float phase;
     void Update()
     {
         if (!Application.isPlaying) return;
         phase=Mathf.Repeat(Time.unscaledTime,3.5f)/3.5f;
         SetVerticesDirty();
-    }
-    public static void PersonalBest(GameObject panel)
-    {
-        var existing=panel.transform.Find("PersonalBestText");
-        TMP_Text label=existing?existing.GetComponent<TMP_Text>():null;
-        if(!label) {
-            var source=panel.transform.Find("SubtitleText"); if(!source)return;
-            label=Instantiate(source.GetComponent<TMP_Text>(),panel.transform);label.name="PersonalBestText";
-            label.rectTransform.anchoredPosition=new Vector2(0,100);
-            label.rectTransform.sizeDelta=new Vector2(900,45);label.fontSize=28;label.raycastTarget=false;
-        }
-        label.color=new Color32(245,215,123,255);
-        label.text="PERSONAL BEST: "+PlayerPrefs.GetInt("SPINI_EndlessHighScore",0).ToString("N0");
     }
     protected override void OnPopulateMesh(VertexHelper vh)
     {

@@ -155,6 +155,7 @@ public class PowerController : MonoBehaviour
 
     public void StartCharging()
     {
+        SpiniAudio.Cue(a=>a.aimLock);
         charging = true;
         locked = false;
     }

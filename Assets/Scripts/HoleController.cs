@@ -31,6 +31,7 @@ public class HoleController : MonoBehaviour
             return;
 
         completed = true;
+        SpiniAudio.Cue(a=>a.holeSink);
         StartCoroutine(SinkBall(other.transform, ballBody));
     }
 

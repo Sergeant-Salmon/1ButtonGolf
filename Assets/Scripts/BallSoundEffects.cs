@@ -31,7 +31,7 @@ public class BallSoundEffects : MonoBehaviour
         lastImpactTime = Time.time;
 
         // Play impact sound with volume based on collision strength.
-        if (audioSource != null && wallHitSound != null)
+        if (!(SpiniAudio.Instance && SpiniAudio.Play(SpiniAudio.Instance.wallBounce,Mathf.Clamp01(impactSpeed*volumeMultiplier))) && audioSource != null && wallHitSound != null)
         {
             float volume = Mathf.Clamp01(
                 impactSpeed * volumeMultiplier

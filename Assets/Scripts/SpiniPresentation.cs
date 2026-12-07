@@ -25,11 +25,15 @@ public static class SpiniPresentation
         r.sharedMaterial=reference.sharedMaterial;r.sortingLayerID=reference.sortingLayerID;r.sortingOrder=-100;
         float h=camera.orthographicSize*2;g.transform.localScale=new Vector3(h*Mathf.Max(1,camera.aspect/(16f/9f))*1.12f,h*1.12f,1);
     }
-    public static void Reward(MonoBehaviour owner,bool clean,int multiplier)
+    public static void Reward(MonoBehaviour owner,bool clean,int multiplier,int strokes,int delta)
     {
-        Init(owner); audio.PlayOneShot(clean?(multiplier>1?streak:good):normal,.65f);
+        var a=SpiniAudio.Instance;
+        bool played=a && SpiniAudio.Play(strokes==1?a.holeInOne:delta>0?a.birdie:delta==0?a.par:a.overPar);
+        if(!played){Init(owner); audio.PlayOneShot(clean?(multiplier>1?streak:good):normal,.65f*(a?a.effectsVolume:1));}
+        if(a && clean && multiplier>1) SpiniAudio.Play(a.multiplierIncrease);
+        if(a && !clean) SpiniAudio.Play(a.streakBroken);
     }
-    public static void GameOver(MonoBehaviour owner){Init(owner);audio.PlayOneShot(end,.65f);}
+    public static void GameOver(MonoBehaviour owner){var a=SpiniAudio.Instance;if(a && SpiniAudio.Play(a.gameOver))return;Init(owner);audio.PlayOneShot(end,.65f*(a?a.effectsVolume:1));}
     static void Init(MonoBehaviour owner)
     {
         if(audio) return;

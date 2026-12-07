@@ -24,6 +24,7 @@ public class WaterHazard : MonoBehaviour
             return;
 
         triggered = true;
+        SpiniAudio.Cue(a=>a.waterSplash);
         StartCoroutine(WaterPenalty(other.transform, body));
     }
 

@@ -1,9 +1,11 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using TMPro;
 
 public class MainMenuController : MonoBehaviour
 {
     [Header("Menu")]
+    public TMP_Text personalBestText;
     public GameObject mainMenuPanel;
     public GameObject holeCompletionPanel;
     public GameObject finalResultsPanel;
@@ -16,16 +18,16 @@ public class MainMenuController : MonoBehaviour
     void Start()
     {
         mainMenuPanel.SetActive(true);
-        if (mainMenuPanel.transform.Find("SpiniMenuIcon") == null)
-            SpiniMenuGraphic.Setup(mainMenuPanel);
-
-        SpiniMenuGraphic.PersonalBest(mainMenuPanel);
+        SpiniAudio.Ensure(gameObject);
+        if (personalBestText != null)
+            personalBestText.text = "PERSONAL BEST: " + PlayerPrefs.GetInt("SPINI_EndlessHighScore", 0).ToString("N0");
         powerController.enabled = false;
         aimController.enabled = false;
     }
 
     void LateUpdate()
     {
+        if (Input.anyKeyDown && mainMenuPanel.activeInHierarchy && SpiniAudio.Instance) SpiniAudio.Instance.Music(true);
         if (!Input.GetKeyDown(KeyCode.Space))
             return;
 
@@ -50,6 +52,8 @@ public class MainMenuController : MonoBehaviour
     public void PlayGame()
     {
         mainMenuPanel.SetActive(false);
+        SpiniAudio.Cue(a=>a.menuSelection);
+        if(SpiniAudio.Instance) SpiniAudio.Instance.Music(false);
 
         ClearSelection();
 

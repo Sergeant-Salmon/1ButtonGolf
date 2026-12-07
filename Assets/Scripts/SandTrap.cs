@@ -25,6 +25,7 @@ public class SandTrap : MonoBehaviour
         if (!other.CompareTag("Player"))
             return;
 
+        SpiniAudio.Cue(a=>a.sandEntry);
         ballBody = other.GetComponent<Rigidbody2D>();
         if (ballBody != null) ballBody.linearVelocity *= 0.65f;
         if (ballBody == null || sandParticles == null)
